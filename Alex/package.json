@@ -1,0 +1,17 @@
+{
+  "name": "alex-contact",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "build": "node verify-build.js",
+    "check": "node verify-build.js"
+  },
+  "dependencies": {
+    "firebase-admin": "^13.0.2",
+    "libphonenumber-js": "^1.11.20"
+  }
+}
