@@ -28,9 +28,22 @@
         }
       ]
     },
+    {"rewrites": [
     {
-      "source": "/admin(?:-login|-dashboard)?\\.html",
-      "headers": [
+      "source": "/admin",
+      "destination": "/admin.html"
+    },
+    {
+      "source": "/admin-login",
+      "destination": "/admin-login.html"
+    },
+    {
+      "source": "/admin-dashboard",
+      "destination": "/admin-dashboard.html"
+    }
+  ]
+
+    "headers": [
         {
           "key": "Cache-Control",
           "value": "no-store"
