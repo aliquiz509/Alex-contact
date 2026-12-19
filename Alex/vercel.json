@@ -1,9 +1,22 @@
+
 {
   "buildCommand": "npm run build",
   "rewrites": [
     {
       "source": "/Alex/admin.html",
       "destination": "/admin.html"
+    },
+    {
+      "source": "/admin",
+      "destination": "/admin.html"
+    },
+    {
+      "source": "/admin-login",
+      "destination": "/admin-login.html"
+    },
+    {
+      "source": "/admin-dashboard",
+      "destination": "/admin-dashboard.html"
     }
   ],
   "headers": [
@@ -28,22 +41,27 @@
         }
       ]
     },
-    {"rewrites": [
     {
       "source": "/admin",
-      "destination": "/admin.html"
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "no-store"
+        }
+      ]
     },
     {
       "source": "/admin-login",
-      "destination": "/admin-login.html"
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "no-store"
+        }
+      ]
     },
     {
       "source": "/admin-dashboard",
-      "destination": "/admin-dashboard.html"
-    }
-  ]
-
-    "headers": [
+      "headers": [
         {
           "key": "Cache-Control",
           "value": "no-store"
