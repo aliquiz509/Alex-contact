@@ -1,8 +1,0 @@
- .toast-root{position:fixed;z-index:1000;right:20px;top:20px;display:grid;gap:10px;width:min(360px,calc(100vw - 28px));pointer-events:none}
-.alex-toast{display:flex;align-items:flex-start;gap:11px;padding:14px 16px;border:1px solid #dce7f8;border-radius:14px;background:rgba(255,255,255,.97);color:#172033;box-shadow:0 16px 45px rgba(12,42,89,.16);font:600 13px/1.45 "DM Sans",Arial,sans-serif;animation:toast-in .25s ease both;pointer-events:auto;backdrop-filter:blur(12px)}
-.alex-toast:before{content:"";flex:0 0 9px;width:9px;height:9px;margin-top:4px;border-radius:50%;background:#0757d8}
-.alex-toast[data-type="success"]:before{background:#12a66a}.alex-toast[data-type="error"]:before{background:#d92d20}.alex-toast[data-type="warning"]:before{background:#eaaa08}
-.alex-toast button{margin-left:auto;border:0;background:transparent;color:#667085;font-size:18px;line-height:1;cursor:pointer}
-@keyframes toast-in{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:translateY(0)}}
-@media(max-width:520px){.toast-root{top:12px;right:12px;width:calc(100vw - 24px)}.alex-toast{padding:12px 14px}}
-@media(prefers-reduced-motion:reduce){.alex-toast{animation:none}}

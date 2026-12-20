@@ -1,5 +1,0 @@
-import {api} from "./contacts.js";
-const $=id=>document.getElementById(id);
-$("toggle-password").addEventListener("click",()=>{const input=$("admin-password"),show=input.type==="password";input.type=show?"text":"password";$("toggle-password").setAttribute("aria-label",show?"Masquer le mot de passe":"Afficher le mot de passe");$("toggle-password").setAttribute("aria-pressed",String(show));$("toggle-password").textContent=show?"◎":"◉";});
-(async()=>{try{await api("/api/admin-session");location.replace("/admin-dashboard.html");}catch{}})();
-$("login-form").addEventListener("submit",async e=>{e.preventDefault();$("login-error").textContent="";const b=e.currentTarget.querySelector("button");b.disabled=true;b.textContent="Vérification…";try{await api("/api/admin-login",{method:"POST",body:JSON.stringify({id:$("admin-id").value.trim(),password:$("admin-password").value})});$("admin-password").value="";location.replace("/admin-dashboard.html");}catch(err){$("login-error").textContent=err.message;window.AlexToast?.show(err.message,"error");}finally{b.disabled=false;b.textContent="Se connecter";}});
