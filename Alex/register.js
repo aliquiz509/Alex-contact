@@ -110,28 +110,72 @@ dialCode.addEventListener("input", () => {
 });
 $("year").textContent = new Date().getFullYear();
 
-form.addEventListener("submit",async event=>{
-  event.preventDefault(); errorBox.textContent="";
-  const fullName=$("fullName").value.trim(), country=countrySelect.value, local=phoneInput.value.trim();
-  const selected=form.querySelector('input[name="category"]:checked');
-  if(!fullName||!country||!local||!selected||!$("consent").checked){errorBox.textContent="Veuillez remplir tous les champs et accepter le consentement.";playSound("error");window.AlexToast?.show(errorBox.textContent,"warning");return;}
-  const dial="+"+dialCode.value.replace(/\D/g,"");
-  if(dial==="+"||!/^\+\d{1,4}$/.test(dial)){errorBox.textContent="Veuillez saisir un indicatif téléphonique valide.";playSound("error");return;}
-  const compactLocal=local.replace(/[\s().-]/g,"");
-  const internationalLocal=compactLocal.startsWith("+")?compactLocal:(compactLocal.startsWith("00")?"+"+compactLocal.slice(2):`${dial}${compactLocal}`);
-  const parsed=parsePhoneNumberFromString(internationalLocal);
-  if(!parsed||!parsed.isValid()){errorBox.textContent="Ce numéro WhatsApp ne semble pas valide. Vérifiez l'indicatif et le numéro.";playSound("error");window.AlexToast?.show(errorBox.textContent,"error");return;}
-  const original=submitButton.textContent;submitButton.disabled=true;submitButton.textContent="Inscription en cours…";
-  try{
-    const response=await fetch("/api/register",{method:"POST",headers:{"Content-Type":"application/json"},credentials:"same-origin",body:JSON.stringify({fullName,country:parsed.country||country,phone:parsed.number,phoneE164:parsed.number,category:selected.value,consent:true})});
-    const data=await response.json().catch(()=>({}));
-    if(!response.ok) throw new Error(data.error||`Impossible de finaliser l'inscription (erreur ${response.status}).`);
-    if(data.ok!==true) throw new Error(data.error||"Le serveur n'a pas confirmé l'inscription.");
-    $("success-name").textContent=data.generatedName||data.fullName||fullName;
-    $("success-meta").textContent=`Référence : ${data.reference||"—"} · ${new Date(data.createdAt||Date.now()).toLocaleString("fr-FR")}`;
-    form.querySelectorAll("input,select").forEach(el=>el.disabled=true);
-    $("success-panel").hidden=false;submitButton.hidden=true;playSound("success");window.AlexToast?.show("Inscription effectuée avec succès !","success");
-    $("success-panel").scrollIntoView({behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth",block:"nearest"});
-  }catch(err){errorBox.textContent=err.message||"Une erreur réseau est survenue.";playSound("error");window.AlexToast?.show(errorBox.textContent,"error");}
-  finally{submitButton.disabled=false;if(!submitButton.hidden)submitButton.textContent=original;}
+form.addEventListener("submit", async event => {
+  event.preventDefault();
+  errorBox.textContent = "";
+  const fullName = $("fullName").value.trim();
+  const country = countrySelect.value;
+  const local = phoneInput.value.trim();
+  const selected = form.querySelector('input[name="category"]:checked');
+  if (!fullName || !country || !local || !selected || !$("consent").checked) {
+    errorBox.textContent = "Veuillez remplir tous les champs et accepter le consentement.";
+    playSound("error");
+    window.AlexToast?.show(errorBox.textContent, "warning");
+    return;
+  }
+  const dial = "+" + dialCode.value.replace(/\D/g, "");
+  if (dial === "+" || !/^\+\d{1,4}$/.test(dial)) {
+    errorBox.textContent = "Veuillez saisir un indicatif téléphonique valide.";
+    playSound("error");
+    return;
+  }
+  const compactLocal = local.replace(/[\s().-]/g, "");
+  const internationalLocal = compactLocal.startsWith("+")
+    ? compactLocal
+    : (compactLocal.startsWith("00") ? "+" + compactLocal.slice(2) : `${dial}${compactLocal}`);
+  const parsed = parsePhoneNumberFromString(internationalLocal);
+  const isValidHaiti = dial === "+509" && /^\+509\d{8}$/.test(internationalLocal);
+  if (!parsed || (!parsed.isValid() && !parsed.isPossible() && !isValidHaiti)) {
+    errorBox.textContent = "Ce numéro WhatsApp ne semble pas valide. Vérifiez l'indicatif et le numéro.";
+    playSound("error");
+    window.AlexToast?.show(errorBox.textContent, "error");
+    return;
+  }
+  const finalNumber = parsed.number;
+  const original = submitButton.textContent;
+  submitButton.disabled = true;
+  submitButton.textContent = "Inscription en cours…";
+  try {
+    const response = await fetch("/api/register", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      credentials: "same-origin",
+      body: JSON.stringify({
+        fullName,
+        country: parsed.country || country,
+        phone: finalNumber,
+        phoneE164: finalNumber,
+        category: selected.value,
+        consent: true
+      })
+    });
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok) throw new Error(data.error || `Impossible de finaliser l'inscription (erreur ${response.status}).`);
+    if (data.ok !== true) throw new Error(data.error || "Le serveur n'a pas confirmé l'inscription.");
+    $("success-name").textContent = data.generatedName || data.fullName || fullName;
+    $("success-meta").textContent = `Référence : ${data.reference || "—"} · ${new Date(data.createdAt || Date.now()).toLocaleString("fr-FR")}`;
+    form.querySelectorAll("input,select").forEach(el => el.disabled = true);
+    $("success-panel").hidden = false;
+    submitButton.hidden = true;
+    playSound("success");
+    window.AlexToast?.show("Inscription effectuée avec succès !", "success");
+    $("success-panel").scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "nearest" });
+  } catch (err) {
+    errorBox.textContent = err.message || "Une erreur réseau est survenue.";
+    playSound("error");
+    window.AlexToast?.show(errorBox.textContent, "error");
+  } finally {
+    submitButton.disabled = false;
+    if (!submitButton.hidden) submitButton.textContent = original;
+  }
 });
